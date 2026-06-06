@@ -1,4 +1,0 @@
-# Sandbox/demo environment (Streamlit app). Includes the ranking deps + Streamlit.
-# The ranking pipeline itself only needs requirements.txt.
--r requirements.txt
-streamlit>=1.30,<2
