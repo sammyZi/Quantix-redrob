@@ -160,12 +160,14 @@ tests/
 
 ## Sandbox
 
-`app.py` is a Streamlit app: upload a ≤100-candidate `.jsonl`/`.json` sample and it
-returns the ranked CSV end-to-end within the budget. Deploy free on Streamlit
-Cloud or HuggingFace Spaces, or run locally:
+`app.py` is a Streamlit app: click **Use bundled sample** (loads
+`data/sample_candidates.json`) or upload your own ≤100-candidate `.jsonl`/`.json`
+sample, and it returns the ranked CSV end-to-end within the budget. Deploy free on
+Streamlit Cloud or HuggingFace Spaces (both auto-install from `requirements.txt`,
+which already includes Streamlit), or run locally:
 
 ```bash
-pip install streamlit
+pip install -r requirements.txt
 streamlit run app.py
 ```
 

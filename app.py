@@ -10,7 +10,7 @@ ranked CSV. Two input modes:
 Completes well within the 5-minute CPU budget for a small sample.
 
 Run locally:
-    pip install -r requirements-sandbox.txt
+    pip install -r requirements.txt
     streamlit run app.py
 """
 
