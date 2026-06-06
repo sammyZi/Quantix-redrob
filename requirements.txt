@@ -1,4 +1,11 @@
+# Core ranking pipeline (rank.py + ranker/). These are all that's needed to
+# reproduce submission.csv.
 numpy>=1.24,<2.2
 scipy>=1.10,<1.15
 scikit-learn>=1.3,<1.6
 orjson>=3.9,<4
+
+# Sandbox demo only (app.py). Hosts like Streamlit Cloud / HuggingFace Spaces
+# auto-install from this file, so Streamlit is included here for one-step deploy.
+# The ranking pipeline itself never imports Streamlit.
+streamlit>=1.30,<2
