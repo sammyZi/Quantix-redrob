@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.DS_Store
+# Large data (do not commit the full candidate pool to git — it's ~465 MB).
+# It is still included in the Docker image via data/ (see .dockerignore).
+candidates.jsonl
+candidates.jsonl.gz
+data/candidates.jsonl
+data/candidates.jsonl.gz
+sample_candidates.jsonl
+data/sample_candidates.jsonl
+sample_out.csv
+submission.csv
+*.egg-info/
+.pytest_cache/

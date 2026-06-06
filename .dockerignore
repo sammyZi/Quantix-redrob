@@ -1,0 +1,15 @@
+# Keep the build context lean. We DO want data/ in the image, so it is NOT ignored.
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+.gitignore
+deck/
+submission.csv
+sample_out.csv
+*.log
+*.aux
+*.nav
+*.snm
+*.toc
+*.out

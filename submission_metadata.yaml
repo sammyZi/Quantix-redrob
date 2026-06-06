@@ -1,0 +1,78 @@
+# Redrob Hackathon — Submission Metadata
+# Mirror of the portal metadata. Fill in the bracketed fields before submitting.
+
+team_name: "Quantix"
+
+primary_contact:
+  name: "Samarth Bhinge"
+  email: "bhingesamarth@gmail.com"
+  phone: "+91-8857849520"
+
+team_members:
+  - name: "Samarth Bhinge"
+    email: "bhingesamarth@gmail.com"
+    phone: "+91-8857849520"
+    role: "Team Lead / ML Engineer"
+  - name: "Vedant Hande"
+    email: "vedanthande2244@gmail.com"
+    phone: "+91-8767272671"
+    role: "Data Engineer"
+
+# ============================================================================
+# Code and reproducibility
+# ============================================================================
+github_repo: "https://github.com/[YOUR_USERNAME]/redrob-ranker"
+sandbox_link: "https://huggingface.co/spaces/[YOUR_USERNAME]/redrob-ranker"
+reproduce_command: "python rank.py --candidates ./candidates.jsonl --out ./submission.csv"
+
+# ============================================================================
+# Compute environment
+# ============================================================================
+compute:
+  platform: "Windows 11 laptop (CPU)"
+  cpu_cores: 8
+  ram_gb: 16
+  python_version: "3.12"
+  os: "Windows 11"
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: false
+  pre_computation_time_minutes: 0
+
+# ============================================================================
+# AI tools declaration (transparency only — honest, not penalized)
+# ============================================================================
+ai_tools_used:
+  - "Claude"
+ai_usage_summary: |
+  Used an AI assistant for code review, refactoring suggestions, and drafting
+  documentation. All architecture decisions, the JD interpretation, the scoring
+  weights, the honeypot heuristics, and the behavioral modifier were designed and
+  iterated by the team. No candidate data was sent to any hosted LLM, and the
+  ranking pipeline itself makes zero network/LLM calls.
+
+# ============================================================================
+# Approach summary
+# ============================================================================
+methodology_summary: |
+  Transparent hybrid ranker. Seven JD-grounded scoring components (title/role fit,
+  production AI-retrieval evidence, BM25 dual-query semantic similarity, experience
+  band, product-vs-consulting company type, location, education) combined as a
+  weighted composite, then adjusted by multiplicative penalties for the JD's
+  explicit "do-NOT-want" signals (pure research, CV/speech-only, LLM-wrapper-only,
+  title-chasing, un-endorsed keyword stuffing). The semantic signal is a vectorized
+  BM25 scored against an ideal and an anti-ideal query (norm(pos) - 0.5*norm(neg)),
+  with field-weighted text so shipped work outranks a cheap skills list; BM25's
+  length normalization defuses keyword stuffers. A behavioral availability
+  multiplier down-weights inactive/unresponsive candidates. Honeypots are detected
+  from first-principles profile contradictions (date and skill-duration
+  impossibilities) and forced to the bottom -- not special-cased. Runs the 100K
+  pool in ~46s on CPU, no GPU, no network. Reasoning strings are assembled only
+  from extracted facts, so they are specific and non-hallucinated.
+
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true

@@ -1,0 +1,215 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{metropolis}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\definecolor{rdblue}{HTML}{1F6FEB}
+\definecolor{rdgreen}{HTML}{2EA043}
+\definecolor{rdred}{HTML}{D1242F}
+\setbeamercolor{frametitle}{bg=rdblue}
+
+\begin{document}
+
+% ===== SLIDE 1 : Title / team =====
+\begin{frame}[plain]
+\vspace{0.5em}
+{\Huge \textbf{Redrob Ranker}}\\[0.4em]
+{\large Intelligent Candidate Discovery \& Ranking}\\[1.5em]
+
+\begin{tabular}{ll}
+\textbf{Team Name} & : Quantix \\[0.3em]
+\textbf{Problem Statement} & : Rank the top 100 of 100{,}000 candidates for the \\
+                           & \ \ Senior AI Engineer (Founding Team) JD --- reading \\
+                           & \ \ profiles for meaning, not keywords. \\[0.3em]
+\textbf{Team Leader} & : Samarth Bhinge \\[0.3em]
+\textbf{Member} & : Vedant Hande \\
+\end{tabular}
+\end{frame}
+
+% ===== SLIDE 2 : Solution Overview =====
+\begin{frame}{Solution Overview}
+\textbf{What is our proposed solution?}
+\begin{itemize}
+  \item A CPU-only, fully \textbf{explainable hybrid ranker}: seven JD-grounded
+        scoring components + a BM25 dual-query semantic signal, adjusted by
+        behavioral availability and an impossible-profile (honeypot) filter.
+\end{itemize}
+\textbf{What differentiates it from traditional candidate matching?}
+\begin{itemize}
+  \item Traditional systems embed text and match keywords --- they fall for
+        keyword-stuffers and honeypots.
+  \item We \textbf{classify the actual role}, gate skills by endorsement +
+        assessment \emph{trust}, reward shipped work over skill lists, and
+        \textbf{down-weight unavailable candidates}. Every score is traceable to a
+        JD line.
+\end{itemize}
+\end{frame}
+
+% ===== SLIDE 3 : JD Understanding & Candidate Evaluation =====
+\begin{frame}{JD Understanding \& Candidate Evaluation}
+\textbf{Key requirements extracted from the JD:}
+\begin{itemize}\footnotesize
+  \item Production embeddings/retrieval/ranking + vector-DB experience; strong
+        Python; evaluation literacy (NDCG/MRR/MAP, A/B).
+  \item 5--9 yrs, product-company "shipper", Pune/Noida or relocate.
+  \item \emph{Not}: keyword-stuffers, title-chasers, consulting-only, pure
+        researchers, CV/speech-only, LLM-wrapper-only.
+\end{itemize}
+\textbf{Most important signals \& fit beyond keywords:}
+\begin{itemize}\footnotesize
+  \item Actual job title/role and retrieval-ranking evidence \emph{in career
+        history} (real shipping) --- not the skills list.
+  \item Behavioral signals: response rate, recency, open-to-work, assessment
+        scores --- availability and credibility.
+\end{itemize}
+\end{frame}
+
+% ===== SLIDE 4 : Ranking Methodology =====
+\begin{frame}{Ranking Methodology}
+\textbf{Retrieve $\rightarrow$ score $\rightarrow$ rank:}
+\begin{itemize}\footnotesize
+  \item Stream all 100K profiles; extract structured features + BM25 dual-query
+        similarity; combine; sort; take top 100.
+\end{itemize}
+\textbf{Models / algorithms / heuristics:}
+\begin{itemize}\footnotesize
+  \item \textbf{BM25} (length-normalized) with an \emph{ideal} and \emph{anti-ideal}
+        query: $\mathrm{norm}(\text{pos}) - 0.5\,\mathrm{norm}(\text{neg})$.
+  \item Rule-based, JD-grounded component scores + multiplicative penalties.
+\end{itemize}
+\textbf{Combining signals into a final ranking:}
+\[ \text{final} = \underbrace{\textstyle\sum_k w_k c_k}_{\text{base}}
+   \times (1-\text{penalties}) \times \text{behavioral} \times \text{honeypot} \]
+\footnotesize Weights: title 0.26, production-AI 0.24, semantic 0.15, experience
+0.12, company-type 0.12, location 0.07, education 0.04.
+\end{frame}
+
+% ===== SLIDE 5 : Explainability & Data Validation =====
+\begin{frame}{Explainability \& Data Validation}
+\textbf{How decisions are explained:}
+\begin{itemize}\footnotesize
+  \item Each row gets a 1--2 sentence reason citing real facts (title, years,
+        named skills, location, signal values) tied to JD requirements.
+\end{itemize}
+\textbf{Preventing hallucination:}
+\begin{itemize}\footnotesize
+  \item Reasoning is \textbf{assembled only from extracted facts} --- a claim
+        cannot exist unless it is in the profile. Concerns are surfaced honestly;
+        tone matches rank.
+\end{itemize}
+\textbf{Suspicious / low-quality profiles (honeypots):}
+\begin{itemize}\footnotesize
+  \item Detect internal impossibility (duration $>$ elapsed time; $\geq 3$
+        expert skills with 0 months; experience $>$ career span) $\Rightarrow$
+        score $\times 0.02$. \textcolor{rdgreen}{0 honeypots in our top 100.}
+\end{itemize}
+\end{frame}
+
+% ===== SLIDE 6 : End-to-End Workflow =====
+\begin{frame}{End-to-End Workflow}
+\centering
+\begin{tikzpicture}[node distance=5mm,
+  b/.style={draw, rounded corners, fill=rdblue!10, align=center,
+            text width=2.3cm, font=\scriptsize, minimum height=7mm},
+  a/.style={-{Stealth}, thick}]
+\node[b] (jd) {JD encoded as data (config.py)};
+\node[b, right=of jd] (load) {Stream-load 100K profiles};
+\node[b, right=of load] (feat) {Extract features + honeypot + behavioral};
+\node[b, right=of feat] (sem) {BM25 dual-query semantic};
+\node[b, below=6mm of sem] (score) {Composite + penalties + modifiers};
+\node[b, left=of score] (sort) {Sort: score desc, id asc};
+\node[b, left=of sort, fill=rdgreen!15] (csv) {Top-100 CSV + reasoning};
+\draw[a] (jd)--(load); \draw[a] (load)--(feat); \draw[a] (feat)--(sem);
+\draw[a] (sem)--(score); \draw[a] (score)--(sort); \draw[a] (sort)--(csv);
+\end{tikzpicture}
+
+\vspace{0.6em}
+\footnotesize One command: \texttt{python rank.py --candidates candidates.jsonl
+--out quantix.csv} --- JD input to ranked output, end to end.
+\end{frame}
+
+% ===== SLIDE 7 : System Architecture =====
+\begin{frame}{System Architecture}
+\centering
+\begin{tikzpicture}[node distance=6mm,
+  box/.style={draw, rounded corners, fill=rdblue!10, align=center,
+              text width=3.0cm, font=\footnotesize, minimum height=8mm},
+  arr/.style={-{Stealth}, thick}]
+\node[box] (load) {loader.py\\stream jsonl/.gz};
+\node[box, right=of load] (feat) {features.py\\structured signals};
+\node[box, right=of feat] (hp) {honeypot.py\\contradiction check};
+\node[box, below=of hp] (beh) {behavioral.py\\availability mult.};
+\node[box, left=of beh] (sem) {bm25.py / semantic.py\\dual-query};
+\node[box, left=of sem] (score) {scoring.py\\composite + penalties};
+\node[box, below=of score, fill=rdgreen!15] (out) {pipeline.py\\$\rightarrow$ CSV + reasoning};
+\draw[arr] (load)--(feat); \draw[arr] (feat)--(hp); \draw[arr] (hp)--(beh);
+\draw[arr] (beh)--(sem); \draw[arr] (sem)--(score); \draw[arr] (score)--(out);
+\end{tikzpicture}
+
+\vspace{0.5em}
+\footnotesize Modular, single-responsibility files --- easy to defend and extend.
+\end{frame}
+
+% ===== SLIDE 8 : Results & Performance =====
+\begin{frame}{Results \& Performance}
+\textbf{Ranking quality:}
+\begin{itemize}\footnotesize
+  \item Top picks are exactly the JD ideal --- AI/ML/NLP/Search/Recommendation
+        engineers, 5--9 yrs, retrieval+ranking in shipped work, Pune/Noida/NCR.
+  \item \textcolor{rdgreen}{0 honeypots} \& \textcolor{rdgreen}{0 keyword-stuffers}
+        in top 10; passes the official validator; all 100 IDs exist; 99\%
+        reasoning uniqueness.
+\end{itemize}
+\textbf{Meets compute constraints:}
+\centering\footnotesize
+\begin{tabular}{lcc}
+\toprule
+Metric & Ours & Budget \\ \midrule
+Runtime (100K) & \textcolor{rdgreen}{$\sim$46\,s} & $\leq$5\,min \\
+RAM & \textcolor{rdgreen}{$\sim$1.5\,GB} & $\leq$16\,GB \\
+GPU / Network & none & none \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% ===== SLIDE 9 : Technologies Used =====
+\begin{frame}{Technologies Used}
+\begin{itemize}
+  \item \textbf{Python 3.12} --- the JD requires strong Python; ubiquitous, fast to
+        iterate.
+  \item \textbf{scikit-learn} (CountVectorizer) + \textbf{SciPy} sparse --- power
+        the vectorized BM25 over a restricted vocabulary (fast, low memory).
+  \item \textbf{NumPy} --- vectorized scoring across 100K candidates.
+  \item \textbf{orjson} --- faster JSON parsing of the 465\,MB pool.
+  \item \textbf{Streamlit} --- the hosted sandbox demo; \textbf{Docker} --- a
+        self-contained reproduction image.
+\end{itemize}
+\footnotesize Chosen for being CPU-only, deterministic, and dependency-light ---
+no GPU, no model download, no network. AI assistant used only for code review /
+docs; no candidate data sent to any LLM; zero LLM calls at ranking time.
+\end{frame}
+
+% ===== SLIDE 10 : Submission Assets =====
+\begin{frame}{Submission Assets}
+\begin{itemize}
+  \item \textbf{Ranked output:} \texttt{quantix.csv} (top 100, validator-passing).
+  \item \textbf{Code repo:} \texttt{rank.py} + \texttt{ranker/} package, README,
+        \texttt{requirements.txt}, \texttt{submission\_metadata.yaml}, tests.
+  \item \textbf{This deck (PDF):} approach --- what / why / how.
+  \item \textbf{Sandbox:} Streamlit \texttt{app.py} (HuggingFace Spaces / Streamlit
+        Cloud). \textbf{Docker} image as the self-contained alternative.
+  \item \textbf{Reproduce:}
+        \texttt{python rank.py --candidates ./candidates.jsonl --out ./quantix.csv}
+\end{itemize}
+\footnotesize GitHub repo URL + sandbox link + demo video: add at submission time.
+\end{frame}
+
+% ===== SLIDE 11 : Closing =====
+\begin{frame}[plain]
+\centering
+\vspace{2em}
+{\Huge \textbf{Team Quantix}}\\[1em]
+{\large Build something real. Make hiring smarter.}
+\end{frame}
+
+\end{document}
